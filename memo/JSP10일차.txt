@@ -1,0 +1,51 @@
+day48 (jsp 10일차)
+
+게시글 관련 내용 진행 - (등록[파일], 디테일[댓글], 목록[페이지네이션])
+
+1) 게시글에 대한 crud -> 
+
+
+- board.jsp, board.css, board.js
+- 테이블 생성
+- DTO 만들기
+- 해당 DTO이용해서 Mapper.xml만들기
+- Mapper.xml의 쿼리를 실행하기 위해 DAO만들기
+- FrontController에서 분기처리 경로
+- jsp 파일 수정
+- 필요에 따라서 controller 만들기
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

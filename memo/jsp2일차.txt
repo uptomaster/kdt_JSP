@@ -1,0 +1,292 @@
+오라클 21c 설치 -> 디비버 연결 -> jsp 진행
+
+*(이미 다운되어있으면 삭제하고 다시하기)
+
+1. 오라클 21c(java EE 21c)  다운로드 경로
+
+https://www.oracle.com/kr/database/technologies/xe-downloads.html
+
+오라클 11g와 21c 차이
+- Oracle 11g
+출시시기 : 2007년, 2009년
+특징 : 안정성 위주, 엔터프라이즈급 기능 도입, 자동화 기능 강화
+지원종료 EOL(지원종료됨) => 쓸 수는 있지만, 보안 업데이트는 없음.
+
+- Oracle 21c (현재 실무에서는 19c를 많이 사용함)
+출시시기 : 2020년
+특징 : 기술 미리보기 성격 강함, 실험적 도입기능
+지원정책 : LTS(장기적으로 지원)이 아님 -> 기술 프리뷰처럼 운영됨.
+
+- 오라클 21c설치 종료 화면
+	다중 테넌트 컨테이너 데이터베이스 설치됨				
+	오라클 DBMS 접속 주소 : localhost:1521(port)
+	플러그인 할 수 있는 데이터베이스 XEPDB1
+	엔터프라이즈 매니저(EM) https://localhost:5500/em
+
+	
+	- 다중 테넌트 컨테이너 
+		=> Oracle 12c버전부터 도입된 구조
+		   컨테이너 데이터베이스(CDB)안에 여러개의 플러그인 데이터베이스(PDB)를 넣을 수 있는 구조.
+		   이 구조를 다중 테넌시(multitenacy)
+
+	- 오라클 DBMS 접속 주소 : localhost:1521
+		=> Oracle Listener가 동작중인 기본 주소
+		localhost : 현재 PC ip
+		1521 : 오라클 기본 포트
+
+	- 플러그인 할 수 있는 데이터베이스 XEPDB1
+		=> XEPDB1은 기본 PDB이름이다.
+		오라클 21c 설치 시 자동으로 생성됨.
+
+	- 엔터프라이즈 매니저(EM) https://localhost:5500/em
+		=> 오라클 Enterprise Manager Express의 주소
+		웹 브라우저에서 접속하여 DB상태나 설정 등을 확인할 수 있다.
+		https로 자동 작동하며 브라우저에 주소 입력 시 로그인 페이지가 나오게 된다.
+		사용자명 : system 또는 sys로 입력
+		비밀번호 : 1234(설치 중 설정한 비밀번호로 입력)
+		
+	
+===========================================================================
+
+Microsoft Windows [Version 10.0.19045.2673]
+(c) Microsoft Corporation. All rights reserved.
+
+C:\Users\Administrator>sqlplus
+
+SQL*Plus: Release 21.0.0.0.0 - Production on 목 8월 7 12:14:48 2025
+Version 21.3.0.0.0
+
+Copyright (c) 1982, 2021, Oracle.  All rights reserved.
+
+사용자명 입력: sys as sysdba
+비밀번호 입력:
+
+다음에 접속됨:
+Oracle Database 21c Express Edition Release 21.0.0.0.0 - Production
+Version 21.3.0.0.0
+
+SQL> create user kdt identified by 1234;
+create user kdt identified by 1234
+            *
+1행에 오류:
+ORA-65096: 공통 사용자 또는 롤 이름이 부적합합니다.
+
+
+SQL> show user;
+USER은 "SYS"입니다
+SQL> alter session set "_oracle_script" = TRUE;
+
+세션이 변경되었습니다.
+
+SQL> create user kdt identified by 1234;
+
+사용자가 생성되었습니다.
+
+SQL> conn kdt/1234;
+ERROR:
+ORA-01045: 사용자 KDT는 CREATE SESSION 권한을 가지고있지 않음; 로그온이
+거절되었습니다
+
+
+경고: 이제는 ORACLE에 연결되어 있지 않습니다.
+SQL> show user;
+USER은 ""입니다
+SQL> conn sys as sysdba
+비밀번호 입력:
+연결되었습니다.
+SQL> show user;
+USER은 "SYS"입니다
+SQL> grant connect, resource, dba to kdt;
+
+권한이 부여되었습니다.
+
+SQL> conn kdt/1234;
+연결되었습니다.
+SQL> show user;
+USER은 "KDT"입니다
+SQL> create table test(test_id number);
+
+테이블이 생성되었습니다.
+
+SQL> select * from test;
+
+선택된 레코드가 없습니다.
+
+SQL> insert into test values(1);
+
+1 개의 행이 만들어졌습니다.
+
+SQL> select * from test;
+
+   TEST_ID
+----------
+         1
+
+SQL> drop table test;
+
+테이블이 삭제되었습니다.
+
+SQL>
+
+===========================================================================
+
++) 권한 부여
+	ROLE(역할)에 맞게 분류가 되어있으므로 그대로 사용하면된다.
+	자주사용하는 ROLE은 CONNECT, RESOURCE, DBA가 있다.
+	CONNECT		세션 생성, 테이블 CRUD권한, 기본적인 DB접속 권한
+	RESOURCE	PL/SQL 생성 권한
+	DBA		모든 시스템 권한(사용자 CRUD, 세션관리, 테이블/인덱스/뷰/시퀀스 등 권한)
+	
+- 각 ROLE별로 할당된 권한 정보는 SYS 테이블에서 확인 가능.
+	SELECT * FROM DBA_SYS_PRIVS
+	WHERE GRANTEE = 'DBA';
+
+
+
+
+2. 복습
+1)JSP(JAVA SERVER PAGES)
+
+	동적인 웹 페이지를 개발하기 위한 웹 프로그래밍 기술이다.
+	JAVA 언어를 사용하여 서버(SERVER)측에서 웹 페이지들(PAGES)을 생성해 웹 브라우저로 전송해준다.
+	
+
+장점 : 짧은 코드로 동적인 웹 페이지를 생성할 수 있다.
+	기본적인 예외는 자동으로 처리된다.
+	많은 확장 라이브러리를 사용할 수 있다.
+	쓰레드 기반으로 실행되어 시스템 자원을 절약해주는 역할을 한다.
+
+2) 정적 웹 페이지와 동적 웹 페이지
+
+
+3. Servlet (서블릿)
+	JavaEE 플랫폼에서 제공하는 기술로 동적인 웹 어플리케이션을 만들기 위한 서버 사이드 기술 중 하나이다.
+	자바에서 제공하는 클래스라고 생각하면 편하다...
+	Java 코드 안에 HTML 코드를 작성하는 형태이며, 사용자의 요청 방식에 따라서 doGet(), doPost() 등의 메소드가 실행된다.
+	서블릿은 HttpServlet 클래스를 상속받아서 사용한다.
+
+1) 서블릿의 특징
+	Java 코드 내부에 HTML을 작성할 수 있지만 유지보수나 가독성의 문제로 JSP같은 기술과 함께 사용한다.
+	HTML 코드는 JSP에서 처리하고 서블릿은 비즈니스 로직을 처리하는 구조로 나누는 것이 일반적이다.
+	싱글톤 패턴으로 관리되며 한번 로드되면 다수의 클라이언트 요청을 처리하는 방식으로 효율적으로 동작한다.
+
+2) 주요 메소드
+	doGet(HttpServletRequest request, HttpServletResponse response)
+	doPost(HttpServletRequest requests, HttpServletResponse response)
+	servlet(HTtpServletRequest request, HttpServletResponse response)
+
+
+
+------------------------------------------------------------------------------------------------------------------
+
+1) @WebServlet 어노테이션			@WebServlet("/Hello")
+	현재 서블릿을 상속받아 만든 서블릿 클래스와 URL 경로를 서로 매핑시켜주는 역할을 한다.
+	사용자가 우리 서버주소 뒤에 /Hello를 작성하게 되면 현재 서블릿이 요청을 받게 된다.
+	
+2) 기본생성자
+	HttpServlet을 상속받아서 만든 서블릿파일(자바파일)
+	객체를 초기화해주는 역할을 한다. (super() : HttpServlet클래스의 기본생성자를 의미)
+	
+3) doGet()과 doPost()
+HttpServlet 클래스에 존재한다 => 오버라이딩(선언부는 건드릴 수 없고, 내용만 건드릴 수 있다.)
+이전까지는 우리가 만든 메소드를 우리가 직접 실행했지만, 이제부터는 그렇지 않다.
+각 메소드는 사용자의 요청에 따라서 알아서 실행된다.
+get방식으로 요청이 오면 doGet()가 실행되고 post방식으로 요청이 오면 doPost()가 실행될 것이다.
+각 메소드는 요청을 받기 위해 request, 응답을 받기 위해서 response라는 매개변수가 만들어져있다.
+
+
+- doGet()
+
+	protected void doGet(HttpServletRequest request, HttpServletResponse response) 
+		throws ServletException, IOException 
+	{
+		response.getWriter().append("Served at: ").append(request.getContextPath()); 
+		// getContextPath() :루트경로(day01)
+	}
+
+
+	HttpServletRequest request, HttpServletResponse response : 요청과 응답을 담을 매개변수
+	throws ServletException, IOException : 예외 던지기(메소드 호출하는 곳으로)
+	response : 응답을 클라이언트에게 전달할 객체
+	response.getWriter() : 응답에 텍스트 데이터를 작성할 수 있게 해줌.
+	.append("Served at: ") : 단순 문자열 출력.
+	request : 요청된 객체
+
+	request.getContextPath() : 현재 웹 어플리케이션의 경로 (/day01)
+
+
+4) 최상위 경로(루트 경로)
+	해당 서버의 가장 상위 경로를 의미한다.
+	www.naver.com => /자체가 상위경로를 의미.
+
+	
+
+4. JSP(Java Server Page)
+	Java를 기반으로 만든 웹 프로그래밍 기술
+	서블릿의 불편함을 개선하고자 HTML에 JAVA 코드를 작성할 수 있도록 만들었으며 
+	동적인 페이지를 만드는데 특화되어있음.
+	JSP도 서블릿 클래스처럼 웹 컨테이너가 관리하며 웹 컨테이너가 JSP를 실행시킬때 서블릿으로 변환해서 실행시킨다.
+	즉, JSP는 내부적으로 서블릿으로 변환되어 실행된다.
+
+
+
+5. web.xml을 사용 시 요청의 흐름
+- 클라이언트가 request를 보낸다.
+- 웹 서버가 사용자가 request를 보낸 URL을 검사하여 어떤 서블릿이 request를 처리해야하는지 결정한다.
+- 만약 요청이 정적 페이지를 필요로 한다면 웹서버 자체적으로 처리해서 응답을 클라이언트에게 보내준다.
+- 만약 요청이 동적 페이지를 필요로 한다면 웹서버는 웹 컨테이너(서블릿 컨테이너)의 도움을 받는다.
+- 서블릿 컨테이너는 web.xml 파일에서 URL에 해당하는 서블릿을 찾아서 실행한다.
+- 서블릿은 request를 처리하여 서블릿 컨테이너에게 전달하고 서블릿 컨테이너는 웹 서버로 전달한다.
+- 최종적으로 웹서버는 클라이언트에게 response을 보내게 된다.
+
+
+
+6. get, post 방식
+1) get 방식
+	데이터 전달방식 : 주소(URL)에 데이터를 쿼리스트링 형태로 추가하여 서버로 전송
+	구조 : https://www.naver.com/page?key1=value1&key2=value2
+
+	- 속도 : URL에 데이터를 추가해 전송하므로 요청속도가 빠름
+	- 길이 제한 : URL길이에 따라서 데이터 전송 크기가 제한되됨 (일반적으로는 2048자)
+	- 데이터 노출 : 데이터가 URL에 그대로 노출되므로 민감한 정보(비밀번호, 개인정보 등)를 전송하면 안됨.
+	- 캐싱 및 북마크 : 브라우저가 URL을 캐싱하거나 북마크에 저장할 수 있음, 동일한 요청을 여러번 반복하는 경우에 적합하게 사용됨.
+	- 보안 : HTTPS를 사용하지 않으면 데이터가 네트워크를 통해서 전송될때 평문으로 노출될 수 있다.
+		브라우저 히스토리와 서버로그에 URL이 저장되므로 민감한 데이터는 부적합함. 
+	=> 페이지네이션, 키워드 검색 시 get방식 사용
+
+2) post 방식
+	데이터 전달방식 : 데이터가 요청(request) 본문(body)에 포함되어 서버로 전송
+	서버와 클라이언트간의 데이터가 URL에 드러나지 않음.(아예 드러나지 않는것은 아님, 네트워크 방식으로 확인가능)
+	
+	- 속도 : get방식보다 느림. 대량의 데이터를 저장할 수 있다.
+	- 길이제한 : 이론상 제한이 없으나 웹서버나 웹 브라우저 설정에 따라 제한될 순 있다.(몇 MB)
+	- 데이터 노출 : 데이터가 요청 본문에 포함되므로 URL에는 나타나지 않음.
+	- 보안 : HTTPS 사용 시 데이터가 암호화되어 전송되므로 중간자 공격(MITM)으로부터 보호.
+		HTTPS를 사용하지 않으면 POST 데이터도 평문으로 노출이 될 수 있음.
+		서버에서 추가적인 보안조치를 하지 않으면 SQL Injection이라든가, XSS 등의 공격에 취약함
+		CSRF(cross side request fff) -> CSRF 토큰 등의 추가 보호가 필요함
+	- 캐싱 : 브라우저가 POST요청을 캐싱하지 않음. -> 데이터를 다시 전송하지 않도록 설계
+
+	=> 민감한 데이터 또는 글쓰기페이지(많은 양의 작성량이 요구될때), 로그인회원가입 등에서 post방식 사용
+
+
+
+
+
+
+
+ 
+
+
+
+
+
+
+
+
+
+
+
+
+
+

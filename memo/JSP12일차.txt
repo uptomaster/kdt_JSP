@@ -1,0 +1,80 @@
+// Json 데이터 읽기
+BufferedReader reader = request.getReader();
+
+- request.getReader()
+   클라이언트로부터 전송된 요청의 본문을 BufferReader 형태로 가져온다
+   JSON, XML 문자열 기반 데이터를 읽을 때 사용
+
+JsonObject jsonObject = JsonParser.parseString(reader.lines().collect(Collectors.joining())).getAsJsonObject();
+
+- reader.lines().collect(Collectors.joining())
+   BufferdReader의 모든 라인을 읽어서 하나의 문자열로 합친다
+   JSON 데이터가 여러줄에 걸쳐있을 때 주로 유용하게 사용된다
+- JsonParser.parseString
+   GSON 라이브러리의 JsonParser를 사용해 합쳐진 문자열을 JsonElement 객체로 파싱
+   이 객체는 json의 기본 구조를 나타낸다(객체, 배열, 원시값)
+
+
+//댓글 목록 불러오기
+replyDAO.selectAll(boardNumber)
+   - 해당 게시글 번호에 달린 모든 댓글을 DB에서 조회
+.stream()
+   - Java Stream API를 사용하여 리스트의 각 요소를 파이프 라인으로 처리
+.map(gson::toJson)
+   - Gson 라이브러리를 사용해 댓글 객체를 JSON문자열로 변환
+   {replyNumber:1, replyContent:"안녕하세요", memberId: "user"}
+   {replyNumber:1, replyContent:"안녕하세요", memberId: "user"}
+   {replyNumber:1, replyContent:"안녕하세요", memberId: "user"}
+.map(JsonParser::parseString)
+   - JSON 문자열을 JsonElement 객체로 변환(JsonArray, JsonObject 등으로 다룰 수 있게 됨)
+.forEach(replies::add);
+   - 최종적으로 변환된 JSON 객체(JsonElement)를 replies 라는 리스트에 추가
+   
+:: 메서드 레퍼런스
+   람다식을 축약하는 문법
+
+   .map(gson::toJson)를 람다식으로 표현
+   .map(reply -> gson.toJson(reply))
+
+
+   .map(JsonParser::parseString)를 람다식으로 표현
+   .map(str -> JsonParser.parseString(str))
+
+List<ReplyDTO> list = replyDAO.selectAll(boardNumber);
+
+for(ReplyDTO reply : list){
+   //객체 -> 문자열 변환
+   String jsonStr = gson.toJson(reply);
+   
+   //문자열 -> JsonElement로 변환
+   JsonElement json = JsonParser.parseString(jsonStr);
+
+   //리스트에 추가
+   list.add(json);
+
+} 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

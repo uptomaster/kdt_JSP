@@ -1,0 +1,3 @@
+#Tomcat publish data
+#Fri Aug 22 16:32:21 KST 2025
+org.eclipse.jst.j2ee.server\:cos=WEB-INF/lib/cos.jar
